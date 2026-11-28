@@ -5,15 +5,22 @@
  * contenido. En pantallas pequenas la barra lateral se convierte en un panel
  * deslizante que se cierra al elegir una opcion.
  *
+ * Calidad de vida:
+ * - Menu lateral plegable (Ctrl/Cmd + B), estado persistido en localStorage.
+ * - Paleta de comandos global (Ctrl/Cmd + K).
+ *
  * El titulo de la cabecera se toma del elemento de navegacion activo.
  */
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 
 import Sidebar from '../organisms/Sidebar.jsx';
 import Topbar from '../organisms/Topbar.jsx';
+import CommandPalette from '../organisms/CommandPalette.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
+
+const SIDEBAR_STORAGE_KEY = 'studia-sidebar-collapsed';
 
 /** Titulo de cabecera por ruta (debe coincidir con las rutas de App.jsx). */
 const TITLES = {
@@ -44,11 +51,41 @@ export default function AppShell() {
   const { isAdmin, fullName } = useAuth();
   const location = useLocation();
   const [open, setOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return window.localStorage.getItem(SIDEBAR_STORAGE_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
 
   // Al cambiar de ruta se oculta el panel deslizante.
   useEffect(() => {
     setOpen(false);
   }, [location.pathname]);
+
+  // Persiste la preferencia de menu plegado.
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(SIDEBAR_STORAGE_KEY, collapsed ? '1' : '0');
+    } catch {
+      /* almacenamiento no disponible */
+    }
+  }, [collapsed]);
+
+  // Atajo Ctrl/Cmd + B para plegar o expandir el menu lateral.
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'b') {
+        event.preventDefault();
+        setCollapsed((previous) => !previous);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  const toggleCollapse = useCallback(() => setCollapsed((previous) => !previous), []);
 
   const title = /^\/materias\/\d+$/.test(location.pathname)
     ? 'Materia'
@@ -56,13 +93,17 @@ export default function AppShell() {
   const subtitle = SUBTITLES[location.pathname] || (isAdmin ? `Sesion de administrador` : `Hola, ${fullName || ''}`.trim());
 
   return (
-    <div className={`shell${open ? ' shell--open' : ''}`}>
+    <div className={`shell${open ? ' shell--open' : ''}${collapsed ? ' shell--collapsed' : ''}`}>
       {/* Enlace de salto para usuarios de teclado (accesibilidad). */}
       <a className="skip-link" href="#contenido">
         Saltar al contenido principal
       </a>
 
-      <Sidebar open={open} onNavigate={() => setOpen(false)} />
+      <Sidebar
+        onNavigate={() => setOpen(false)}
+        collapsed={collapsed}
+        onToggleCollapse={toggleCollapse}
+      />
       <div className="shell__overlay" onClick={() => setOpen(false)} aria-hidden="true" />
 
       <div className="shell__body">
@@ -71,6 +112,8 @@ export default function AppShell() {
           <Outlet />
         </main>
       </div>
+
+      <CommandPalette />
     </div>
   );
 }

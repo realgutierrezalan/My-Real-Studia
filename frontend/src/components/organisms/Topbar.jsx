@@ -9,6 +9,8 @@
 
 import Icon from '../atoms/Icon.jsx';
 import UserMenu from './UserMenu.jsx';
+import ThemeToggle from './ThemeToggle.jsx';
+import { OPEN_COMMAND_PALETTE_EVENT } from './CommandPalette.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 
 export default function Topbar({ title, subtitle, onMenuClick, actions }) {
@@ -29,6 +31,19 @@ export default function Topbar({ title, subtitle, onMenuClick, actions }) {
 
       <div className="topbar__actions">
         {actions}
+        {/* Disparador visible de la paleta de comandos (Ctrl/Cmd + K). */}
+        <button
+          type="button"
+          className="topbar__search"
+          onClick={() => window.dispatchEvent(new CustomEvent(OPEN_COMMAND_PALETTE_EVENT))}
+          aria-label="Abrir paleta de comandos"
+          title="Buscar en la aplicacion (Ctrl + K)"
+        >
+          <Icon name="search" size={16} />
+          <span className="topbar__search-text">Buscar</span>
+          <kbd className="topbar__search-kbd">Ctrl K</kbd>
+        </button>
+        <ThemeToggle />
         <UserMenu />
       </div>
     </header>

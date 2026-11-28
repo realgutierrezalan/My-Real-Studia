@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 
 import Portal from '../components/atoms/Portal.jsx';
+import Icon from '../components/atoms/Icon.jsx';
 import {
   getActiveSession,
   startSession,
@@ -58,6 +59,17 @@ export default function SmartFocus() {
   const [errorMessage, setErrorMessage] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
 
+  // Recordatorios de descanso visual (regla 20-20-20)
+  const [breaksEnabled, setBreaksEnabled] = useState(() => {
+    try {
+      return window.localStorage.getItem('studia-breaks') !== '0';
+    } catch {
+      return true;
+    }
+  });
+  const [breakDue, setBreakDue] = useState(false);
+  const [breakSecondsLeft, setBreakSecondsLeft] = useState(20);
+
   // -------------------------------------------------------------------------
   // 2. Referencias con useRef para control temporal y anti-duplicados
   // -------------------------------------------------------------------------
@@ -67,6 +79,37 @@ export default function SmartFocus() {
   const pauseEpochMsRef = useRef(null); // Momento en que inició la pausa actual
   const isSubmittingRef = useRef(false); // Bandera atómica contra doble envío
   const clientSessionIdRef = useRef(null);
+  const breakCycleRef = useRef(0); // Bloques de 20 min ya notificados
+
+  // -------------------------------------------------------------------------
+  // 2.b Recordatorios de descanso 20-20-20
+  // -------------------------------------------------------------------------
+  // Persistir la preferencia del usuario.
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('studia-breaks', breaksEnabled ? '1' : '0');
+    } catch {
+      /* almacenamiento no disponible */
+    }
+  }, [breaksEnabled]);
+
+  // Cada bloque de 20 minutos de sesión activa dispara una pausa visual.
+  useEffect(() => {
+    if (!breaksEnabled || sessionState !== 'running') return;
+    const cycle = Math.floor(elapsedSeconds / 1200);
+    if (cycle > breakCycleRef.current) {
+      breakCycleRef.current = cycle;
+      setBreakSecondsLeft(20);
+      setBreakDue(true);
+    }
+  }, [elapsedSeconds, sessionState, breaksEnabled]);
+
+  // Cuenta atrás de la pausa visual.
+  useEffect(() => {
+    if (!breakDue || breakSecondsLeft <= 0) return undefined;
+    const id = window.setTimeout(() => setBreakSecondsLeft((seconds) => seconds - 1), 1000);
+    return () => window.clearTimeout(id);
+  }, [breakDue, breakSecondsLeft]);
 
   // -------------------------------------------------------------------------
   // 3. Función de cálculo temporal exacto (resiliente al cierre del navegador)
@@ -252,6 +295,8 @@ export default function SmartFocus() {
 
       setSessionState('running');
       startTimerInterval();
+      breakCycleRef.current = 0;
+      setBreakDue(false);
       setSuccessMessage('¡Sesión de estudio iniciada! Concentración en marcha.');
     } catch (err) {
       setErrorMessage(err.message || 'No se pudo iniciar la sesión.');
@@ -356,6 +401,8 @@ export default function SmartFocus() {
       setElapsedSeconds(0);
       setActivityDescription('');
       setShowFinishModal(false);
+      breakCycleRef.current = 0;
+      setBreakDue(false);
       setSuccessMessage('¡Excelente trabajo! Sesión guardada con éxito en tu historial.');
 
       // Recargar historial y estadísticas
@@ -390,6 +437,8 @@ export default function SmartFocus() {
       setActiveSession(null);
       setSessionState('idle');
       setElapsedSeconds(0);
+      breakCycleRef.current = 0;
+      setBreakDue(false);
       setSuccessMessage('Sesión descartada.');
     } catch (err) {
       setErrorMessage(err.message || 'No se pudo descartar.');
@@ -470,6 +519,29 @@ export default function SmartFocus() {
       {successMessage && (
         <div className="status status--success" role="status" style={{ marginBottom: '1rem' }}>
           {successMessage}
+        </div>
+      )}
+
+      {/* Pausa visual 20-20-20: aparece cada 20 minutos de sesión activa. */}
+      {breakDue && (
+        <div className="break-banner" role="status">
+          <span className="break-banner__icon" aria-hidden="true">
+            <Icon name="eye" size={22} />
+          </span>
+          <div className="break-banner__body">
+            <strong>Pausa 20-20-20</strong>
+            <p>Descansa la vista: mira algo a 6 m (20 pies) durante 20 segundos.</p>
+          </div>
+          <span className="break-banner__timer">
+            {breakSecondsLeft > 0 ? `${breakSecondsLeft}s` : '¡Listo!'}
+          </span>
+          <button
+            type="button"
+            className="button button--ghost button--small"
+            onClick={() => setBreakDue(false)}
+          >
+            Saltar
+          </button>
         </div>
       )}
 
@@ -664,6 +736,15 @@ export default function SmartFocus() {
             />
           </div>
         </div>
+
+        <label className="checkbox" style={{ marginTop: '1.1rem' }}>
+          <input
+            type="checkbox"
+            checked={breaksEnabled}
+            onChange={(e) => setBreaksEnabled(e.target.checked)}
+          />
+          Recordarme descansar la vista cada 20 minutos (regla 20-20-20)
+        </label>
       </div>
 
       {/* ---------------------------------------------------------------------

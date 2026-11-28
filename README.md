@@ -21,6 +21,54 @@ El proyecto está dividido en tres aplicaciones independientes que se comunican 
 
 ---
 
+## Índice rápido del repositorio (mapa para no releerlo todo)
+
+Guía de bolsillo para localizar cada cosa sin abrir el proyecto entero. **Si buscas algo,
+empieza por esta tabla.**
+
+### Frontend — ¿dónde toco…?
+
+| Quiero cambiar… | Archivo |
+| --- | --- |
+| Diseño global: colores, tipografía, espaciado, botones, tarjetas, inputs | `frontend/src/styles/index.css` (tokens en `:root`, §1; tema oscuro en §1.b) |
+| Qué aparece en el menú lateral y en la paleta de comandos | `frontend/src/config/navigation.js` (fuente única de las secciones) |
+| Menú lateral (plegable + favoritos) | `frontend/src/components/organisms/Sidebar.jsx` |
+| Paleta de comandos (`Ctrl`/`Cmd` + `K`) | `frontend/src/components/organisms/CommandPalette.jsx` |
+| Cabecera (título, buscador, tema, usuario) | `frontend/src/components/organisms/Topbar.jsx` |
+| Botón de tema claro/oscuro | `frontend/src/components/organisms/ThemeToggle.jsx` + `frontend/src/utils/theme.js` |
+| Armazón privado (barra lateral, atajo `Ctrl`/`Cmd` + `B`) | `frontend/src/components/templates/AppShell.jsx` |
+| Rutas y metadatos SEO | `frontend/src/App.jsx` |
+| Llamadas a la API | `frontend/src/services/*.js` (núcleo en `api.js`) |
+| Una pantalla concreta | `frontend/src/pages/` (un archivo por ruta; ver §2) |
+
+### Backend — ¿dónde toco…?
+
+| Quiero cambiar… | Archivo |
+| --- | --- |
+| Arranque y middlewares globales | `backend/src/app.js`, `backend/src/server.js` |
+| Variables de entorno | `backend/.env` (plantilla `.env.example`; lector `src/config/env.js`) |
+| Conexión a MySQL | `backend/src/config/database.js` |
+| Esquema y migraciones | `backend/database/studia_database.sql`, `backend/src/config/migrate.js` |
+| Un endpoint | `backend/src/routes/` → `controllers/` → `services/` o `models/` |
+| Reglas de validación | `backend/src/validators/` |
+| Autorización (roles, anti-IDOR) | `backend/src/middlewares/`, `backend/src/utils/ownership.js` |
+| AI Companion | `backend/src/services/ai.service.js` |
+
+### Atajos de teclado de la aplicación
+
+| Atajo | Acción |
+| --- | --- |
+| `Ctrl`/`Cmd` + `K` | Abrir la paleta de comandos (buscar y saltar a un módulo). |
+| `Ctrl`/`Cmd` + `B` | Plegar o expandir el menú lateral. |
+| `↑` `↓` + `Enter` | Navegar y abrir en la paleta de comandos. |
+| `Esc` | Cerrar la paleta, los modales y los menús desplegables. |
+
+> **Convención:** las secciones del menú viven **solo** en `config/navigation.js`. Al añadir
+> una ruta privada nueva, actualiza ese archivo y el mapa `TITLES` de `AppShell.jsx`
+> (ver §9.6 y §14).
+
+---
+
 ## 0. Primeros pasos en 5 minutos
 
 Para ver la aplicación funcionando sin configurar nada:
@@ -84,6 +132,11 @@ no se generan cifras inventadas.
 | Memory Lab | `/memory-lab` | Tarjetas de repaso espaciado con algoritmo **SM-2** (intervalo, factor de facilidad, estados y historial de repasos). |
 | AI Companion | `/ai-companion` | Asistente académico con Google Gemini (o motor pedagógico local de respaldo) para explicar conceptos, generar ejercicios, dar pistas, analizar errores y recomendar teoría. |
 | Learning Profile | `/perfil-aprendizaje` | Cuestionario multidimensional de preferencias de aprendizaje que alimenta las recomendaciones de los demás módulos. |
+| Error DNA | `/error-dna` | Análisis de **solo lectura** de los errores del estudiante: patrones y causas recurrentes (endpoint `/api/error-dna`). |
+| Knowledge Map | `/knowledge-map` | Mapa de dominio por materia y relaciones entre temas, calculado con datos reales (`/api/knowledge-map`). |
+| Study Rescue | `/study-rescue` | Plan de estudio personalizado antes de un examen: **propone** un plan (`/plan`) y lo **aplica** como tareas (`/apply`). |
+| Note-to-Quiz | `/note-to-quiz` | Convierte apuntes en ejercicios de práctica con IA y los guarda en la materia elegida (`/api/ai/note-to-quiz`). |
+| Academic Passport | `/passport` | Pasaporte académico (habilidades, proyectos y certificaciones) con CRUD de entradas propias (`/api/passport`). |
 | Perfil | `/perfil` | Datos de la cuenta y del perfil académico (actualización y borrado lógico de la propia cuenta). |
 | Recursos educativos | `/recursos` | Catálogo global (`/api/resources`): los estudiantes consultan y abren los recursos **publicados**; el administrador los crea, edita, publica/oculta y elimina. |
 | Administración | `/admin/usuarios` | Gestión de cuentas: listado paginado, filtros por rol y estado, activar/suspender y **asignación de rol** (estudiante / tutor / administrador). |
@@ -129,20 +182,23 @@ My Real STUDIA/
 ├── frontend/                         # Cliente web (React + Vite)
 │   ├── src/
 │   │   ├── components/               # Atomic Design
-│   │   │   ├── atoms/                # Avatar, Badge, Button, EmptyState, Icon, Portal, ProgressBar, Spinner, StatCard
+│   │   │   ├── atoms/                # Avatar, Badge, Button, EmptyState, Icon, Portal, ProgressBar, ShaderWaves, Spinner, StatCard
 │   │   │   ├── molecules/            # CalendarPanel, ChartCard, ConfirmDialog, DataTable, FormField, Modal,
 │   │   │   │                         #   Pagination, RecommendationList, SearchInput, StatusMessage, TaskList, WeeklySummary
-│   │   │   ├── organisms/            # Sidebar (menú lateral), Topbar, UserMenu
+│   │   │   ├── organisms/            # Sidebar (menú plegable + favoritos), Topbar, UserMenu,
+│   │   │   │                         #   CommandPalette (Ctrl/Cmd+K), ThemeToggle (claro/oscuro)
 │   │   │   ├── templates/            # AppShell (privado, menú lateral), AuthLayout (acceso)
 │   │   │   └── layout/               # Layout (páginas públicas: cabecera, contenido, pie, skip link)
+│   │   ├── config/
+│   │   │   └── navigation.js         # Fuente única de las secciones del menú y de la paleta
 │   │   ├── context/
 │   │   │   └── AuthContext.jsx       # Sesión, roles y acciones de autenticación
 │   │   ├── pages/                    # Vistas (ver §2)
 │   │   ├── routes/
 │   │   │   └── guards.jsx            # ProtectedRoute, RoleRoute, PublicOnlyRoute
 │   │   ├── services/                 # api.js (axios + refresh) y un servicio por dominio
-│   │   ├── styles/index.css          # Sistema de diseño (tokens CSS)
-│   │   ├── utils/                    # format.js, formErrors.js
+│   │   ├── styles/index.css          # Sistema de diseño (tokens CSS + tema oscuro §24-26)
+│   │   ├── utils/                    # format.js, formErrors.js, theme.js (tema claro/oscuro)
 │   │   ├── App.jsx                   # Rutas y metadatos SEO por ruta
 │   │   └── main.jsx                  # Punto de entrada
 │   ├── .env.example
@@ -158,6 +214,9 @@ My Real STUDIA/
 │   ├── sql/php_practice.sql          # Base y tabla de demostración
 │   └── README.md                     # Documentación propia del módulo
 │
+├── docs/                             # Documentación (manual técnico en HTML/PDF y portada)
+├── .github/
+│   └── workflows/quality.yml         # CI: pruebas del backend y build del frontend
 ├── .gitignore
 ├── package.json                      # Scripts de orquestación del repositorio
 └── README.md
@@ -577,7 +636,22 @@ local transparente si no está disponible.
 Acciones soportadas por `action`: `explain_concept`, `generate_exercise`, `provide_hint`,
 `explain_wrong_answer`, `analyze_frequent_errors`, `recommend_theory`, `personalized_review`.
 
-### 8.11 Configuración inicial (`/api/setup`) y datos de ejemplo (`/api/demo`)
+### 8.11 Módulos avanzados de aprendizaje
+
+| Método | Ruta | Descripción |
+| --- | --- | --- |
+| GET | `/error-dna?from&to` | Error DNA: patrones y causas recurrentes de los errores (solo lectura). |
+| GET | `/knowledge-map` | Knowledge Map: dominio por materia y relaciones entre temas. |
+| POST | `/study-rescue/plan` | Study Rescue: propone un plan de rescate (no persiste nada). |
+| POST | `/study-rescue/apply` | Study Rescue: aplica el plan y crea las tareas correspondientes. |
+| GET | `/passport` | Academic Passport: resumen del pasaporte del usuario. |
+| POST | `/passport/entries` | Crea una entrada (habilidad / proyecto / certificación). |
+| PUT | `/passport/entries/:id` | Actualiza una entrada propia. |
+| DELETE | `/passport/entries/:id` | Elimina una entrada propia. |
+
+> **Note-to-Quiz** no tiene ruta propia: usa `POST /api/ai/note-to-quiz` (ver §8.10).
+
+### 8.12 Configuración inicial (`/api/setup`) y datos de ejemplo (`/api/demo`)
 
 | Método | Ruta | Acceso | Descripción |
 | --- | --- | --- | --- |
@@ -585,7 +659,7 @@ Acciones soportadas por `action`: `explain_concept`, `generate_exercise`, `provi
 | POST | `/setup/first-admin` | Público (una sola vez) | Crea la **primera** cuenta de administrador. Solo actúa si aún no existe ningún admin y aplica el límite reforzado de intentos. |
 | POST | `/demo/seed` | Autenticado (estudiante) | Carga contenido de ejemplo en una cuenta **vacía** (sin materias): materias, temas, tareas, errores y tarjetas. Si ya hay materias responde `409`, para no alterar contenido real. |
 
-### 8.12 Docencia (`/api/teacher`) — solo lectura
+### 8.13 Docencia (`/api/teacher`) — solo lectura
 
 Exclusivo para roles `admin` y `tutor` (`authenticate` + `requireTeacher`). **No expone ninguna ruta de escritura**: el módulo de docencia únicamente consulta datos.
 
@@ -618,9 +692,9 @@ meta descripción se actualizan dinámicamente según la ruta (SEO y accesibilid
 
 | Nivel | Componentes |
 | --- | --- |
-| `atoms/` | `Avatar`, `Badge`, `Button`, `EmptyState`, `Icon` (set SVG en línea), `Portal` (renderiza en `<body>` vía `createPortal`), `ProgressBar`, `Spinner`, `StatCard` |
+| `atoms/` | `Avatar`, `Badge`, `Button`, `EmptyState`, `Icon` (set SVG en línea), `Portal` (renderiza en `<body>` vía `createPortal`), `ProgressBar`, `ShaderWaves` (fondo animado del acceso; respeta `prefers-reduced-motion`), `Spinner`, `StatCard` |
 | `molecules/` | `CalendarPanel`, `ChartCard`, `ConfirmDialog`, `DataTable`, `FormField`, `Modal`, `Pagination`, `RecommendationList`, `SearchInput`, `StatusMessage`, `TaskList`, `WeeklySummary` |
-| `organisms/` | `Sidebar` (menú lateral según rol), `Topbar` (cabecera de la sección), `UserMenu` (sesión) — componen el área privada |
+| `organisms/` | `Sidebar` (menú lateral según rol, plegable y con favoritos), `Topbar` (cabecera), `UserMenu` (sesión), `CommandPalette` (buscador global), `ThemeToggle` (tema claro/oscuro) — componen el área privada |
 | `templates/` | `AppShell` (área privada: menú lateral + cabecera + contenido), `AuthLayout` (acceso y recuperación) |
 | `layout/` | `Layout` (páginas públicas: cabecera, contenido y pie con *skip link*) |
 
@@ -650,7 +724,8 @@ contexto de apilamiento inferior.
 | `analytics.js` | `/analytics/*`. |
 | `learningProfile.js` | `/learning-profile`. |
 | `ai.js` | `POST /ai/companion`, `POST /ai/note-to-quiz`. |
-| `errorDna.js`, `knowledgeMap.js`, `studyRescue.js`, `passport.js` | Endpoints de los módulos avanzados de aprendizaje. |
+| `errorDna.js`, `knowledgeMap.js`, `studyRescue.js`, `passport.js` | Endpoints de los módulos avanzados de aprendizaje (Error DNA, Knowledge Map, Study Rescue, Academic Passport). |
+| `teacher.js` | `/teacher/*` (Docencia, solo lectura). |
 
 ### 9.4 Sesión y roles
 
@@ -666,6 +741,32 @@ Sistema de diseño por capas (tokens → base → átomos → moléculas → pla
 **lavanda** (primaria), blanco, **gris cálido** (fondo), **azul grisáceo** (texto/neutros)
 y **verde suave** (positivo), con tokens semánticos (éxito, aviso, error, info). Diseño
 responsive y contrastes que cumplen **WCAG AA**.
+
+**Tema claro/oscuro.** Los tokens viven en `:root` (§1 del CSS) y el tema oscuro reescribe la
+paleta primitiva y los tokens semánticos bajo `[data-theme='dark']` (§1.b), de modo que todos
+los componentes heredan el tema sin cambios. `color-scheme` ajusta los controles nativos. La
+preferencia se guarda en `localStorage` (`studia-theme`), se aplica con
+[theme.js](file:///d:/Myrealstudia/My%20Real%20STUDIA/My%20Real%20STUDIA/frontend/src/utils/theme.js)
+y un script en `frontend/index.html` evita el parpadeo (FOUC) al cargar.
+
+Las secciones §24–26 del CSS añaden los componentes de calidad de vida (menú plegable,
+favoritos, paleta de comandos y aviso de descanso).
+
+### 9.6 Calidad de vida e interfaz
+
+Mejoras pensadas para sesiones largas (varias horas al día), con un estilo **minimalista**:
+
+| Mejora | Atajo / Dónde | Detalle |
+| --- | --- | --- |
+| **Tema oscuro** | Botón en la cabecera | Paleta oscura completa por tokens; se recuerda entre sesiones. |
+| **Menú plegable** | `Ctrl`/`Cmd` + `B` o botón de la cabecera del menú | Reduce la barra lateral a iconos; el estado se recuerda (`studia-sidebar-collapsed`). |
+| **Favoritos de navegación** | Estrella al pasar sobre cada opción (✩→★) | Fija accesos en una sección «Favoritos» al inicio del menú (`studia-nav-favorites`). |
+| **Paleta de comandos** | `Ctrl`/`Cmd` + `K` | Buscador global que salta a cualquier módulo (flechas + `Enter`). Reutiliza `config/navigation.js`. |
+| **Descanso visual 20-20-20** | Smart Focus → «Configuración de la actividad» | Recuerda mirar 20 s a ~6 m cada 20 min; aviso con cuenta atrás y opción de desactivarlo (`studia-breaks`). |
+
+Todos los controles nuevos respetan `prefers-reduced-motion` y exponen `aria-pressed` /
+`role` para lectores de pantalla. Las rutas del menú se definen **una sola vez** en
+[config/navigation.js](file:///d:/Myrealstudia/My%20Real%20STUDIA/My%20Real%20STUDIA/frontend/src/config/navigation.js).
 
 ---
 
@@ -771,8 +872,9 @@ Get-NetTCPConnection -State Listen |
 
 - **Navegación unificada (resuelto):** las pantallas privadas usan el menú lateral
   (`AppShell` + `Sidebar`), corregido para apuntar solo a rutas existentes; las públicas usan
-  `Layout` y las de acceso `AuthLayout`. Al añadir una ruta privada nueva, recuérdala también
-  en `Sidebar.jsx` (enlaces) y en el mapa `TITLES` de `AppShell.jsx` (título de la cabecera).
+  `Layout` y las de acceso `AuthLayout`. Al añadir una ruta privada nueva, **basta con
+  registrarla en `config/navigation.js`** (la consumen el menú y la paleta de comandos) y
+  añadir su título al mapa `TITLES` de `AppShell.jsx` (título de la cabecera).
 - **Módulo de recursos (resuelto):** el catálogo global ya tiene página propia en `/recursos`
   (enlazada desde el menú lateral de estudiante y de administrador). Los estudiantes solo ven
   los recursos publicados; el administrador los gestiona. El backend y el servicio
