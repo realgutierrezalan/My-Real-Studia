@@ -15,6 +15,35 @@
 
 import { pool } from '../config/database.js';
 
+const executeOverviewQuery = async (queryId, sql, params) => {
+  try {
+    return await pool.execute(sql, params);
+  } catch (error) {
+    // #region debug-point A:identify-failing-overview-query
+    const schemaErrors = ['ER_BAD_FIELD_ERROR', 'ER_NO_SUCH_TABLE'];
+    const compatibilityErrors = ['ER_PARSE_ERROR', 'ER_NOT_SUPPORTED_YET', 'ER_FUNCTION_NOT_DEFINED'];
+    const dataErrors = ['ER_TRUNCATED_WRONG_VALUE', 'WARN_DATA_TRUNCATED', 'ER_DATA_OUT_OF_RANGE'];
+    const hypothesisId = schemaErrors.includes(error.code)
+      ? 'A'
+      : compatibilityErrors.includes(error.code)
+        ? 'B'
+        : dataErrors.includes(error.code)
+          ? 'C'
+          : 'D';
+    const event = {
+      sessionId: 'analytics-500-error',
+      runId: 'pre-fix',
+      hypothesisId,
+      location: `analytics.model.js:${queryId}`,
+      msg: '[DEBUG] Falló una consulta del resumen de estadísticas',
+      data: { queryId, code: error.code || error.name, sqlState: error.sqlState || null },
+    };
+    console.error(`${event.msg} ${JSON.stringify(event)}`);
+    // #endregion
+    throw error;
+  }
+};
+
 /**
  * Resumen global y filtrado por fechas de analíticas académicas.
  */
@@ -54,7 +83,7 @@ export const getAcademicOverview = async (userId, { from, to } = {}) => {
   }
 
   // 1. Tiempo total de estudio y sesiones
-  const [[sessionTotals]] = await pool.execute(
+  const [[sessionTotals]] = await executeOverviewQuery('sessionTotals',
     `SELECT COALESCE(SUM(duration_minutes), 0) AS totalStudyMinutes,
             COUNT(*) AS totalSessions,
             ROUND(AVG(focus_score), 1) AS averageFocusScore
@@ -64,7 +93,7 @@ export const getAcademicOverview = async (userId, { from, to } = {}) => {
   );
 
   // 2. Tiempo por materia
-  const [timeBySubject] = await pool.execute(
+  const [timeBySubject] = await executeOverviewQuery('timeBySubject',
     `SELECT s.id AS subjectId,
             COALESCE(s.name, 'Sin materia asignada') AS subjectName,
             COALESCE(s.color, '#8574d8') AS subjectColor,
@@ -79,7 +108,7 @@ export const getAcademicOverview = async (userId, { from, to } = {}) => {
   );
 
   // 3. Ejercicios realizados y porcentaje de respuestas correctas
-  const [[exerciseStats]] = await pool.execute(
+  const [[exerciseStats]] = await executeOverviewQuery('exerciseStats',
     `SELECT COUNT(*) AS totalAttempts,
             SUM(CASE WHEN is_correct = 1 THEN 1 ELSE 0 END) AS correctAttempts,
             ROUND(
@@ -92,7 +121,7 @@ export const getAcademicOverview = async (userId, { from, to } = {}) => {
   );
 
   // 4. Errores registrados y tipos
-  const [[errorStats]] = await pool.execute(
+  const [[errorStats]] = await executeOverviewQuery('errorStats',
     `SELECT COUNT(*) AS totalErrors,
             SUM(CASE WHEN status IN ('pending', 'open') THEN 1 ELSE 0 END) AS pendingErrors,
             SUM(CASE WHEN status IN ('understood', 'resolved') THEN 1 ELSE 0 END) AS understoodErrors
@@ -102,7 +131,7 @@ export const getAcademicOverview = async (userId, { from, to } = {}) => {
   );
 
   // 5. Errores recurrentes (ejercicios o temas donde han ocurrido 2 o más errores)
-  const [recurringErrors] = await pool.execute(
+  const [recurringErrors] = await executeOverviewQuery('recurringErrors',
     `SELECT COALESCE(e.exercise_title, e.title, 'Ejercicio no especificado') AS title,
             COUNT(*) AS occurrences,
             sub.name AS subjectName,
@@ -120,7 +149,7 @@ export const getAcademicOverview = async (userId, { from, to } = {}) => {
 
   // 6. Objetivos cumplidos (tareas marcadas como objetivo diario o semanal,
   //    contabilizadas por su fecha de finalizacion dentro del rango analizado)
-  const [[goalStats]] = await pool.execute(
+  const [[goalStats]] = await executeOverviewQuery('goalStats',
     `SELECT COUNT(*) AS totalGoalsCreated,
             SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) AS goalsCompleted,
             SUM(CASE WHEN goal_period = 'daily' AND status = 'completed' THEN 1 ELSE 0 END) AS dailyGoalsCompleted,
@@ -131,7 +160,7 @@ export const getAcademicOverview = async (userId, { from, to } = {}) => {
   );
 
   // 7. Evolución diaria (últimos 30 días)
-  const [dailyEvolution] = await pool.execute(
+  const [dailyEvolution] = await executeOverviewQuery('dailyEvolution',
     `SELECT DATE_FORMAT(started_at, '%Y-%m-%d') AS date,
             COALESCE(SUM(duration_minutes), 0) AS minutes,
             COUNT(*) AS sessions
@@ -144,7 +173,7 @@ export const getAcademicOverview = async (userId, { from, to } = {}) => {
   );
 
   // 8. Evolución semanal (últimas 8 semanas)
-  const [weeklyEvolution] = await pool.execute(
+  const [weeklyEvolution] = await executeOverviewQuery('weeklyEvolution',
     `SELECT YEARWEEK(started_at, 1) AS yearWeek,
             DATE_FORMAT(MIN(started_at), '%Y-%m-%d') AS weekStart,
             COALESCE(SUM(duration_minutes), 0) AS minutes,
@@ -158,7 +187,7 @@ export const getAcademicOverview = async (userId, { from, to } = {}) => {
   );
 
   // 9. Evolución mensual (últimos 12 meses)
-  const [monthlyEvolution] = await pool.execute(
+  const [monthlyEvolution] = await executeOverviewQuery('monthlyEvolution',
     `SELECT DATE_FORMAT(started_at, '%Y-%m') AS month,
             COALESCE(SUM(duration_minutes), 0) AS minutes,
             COUNT(*) AS sessions
