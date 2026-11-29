@@ -12,7 +12,8 @@ import api from './api.js';
 /**
  * GET /analytics/overview
  * Resumen académico con filtros opcionales de fechas.
- * @param {{from?:string, to?:string}} params  from/to en formato YYYY-MM-DD
+ * @param {{from?:string, to?:string, dateFrom?:string, dateTo?:string}} params
+ * from/to son limites UTC; dateFrom/dateTo conservan el dia local para errores con fecha sin hora.
  */
 export const getAnalyticsOverview = (params = {}) =>
   api.get('/analytics/overview', { params }).then((r) => r.data.data);

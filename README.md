@@ -618,14 +618,16 @@ aplica) identifica el campo con problema:
 
 | Método | Ruta | Descripción |
 | --- | --- | --- |
-| GET | `/analytics/overview?from&to` | Resumen analítico del periodo. |
+| GET | `/analytics/overview?from&to&dateFrom&dateTo` | Resumen del intervalo local convertido a UTC. |
 | GET | `/analytics/weekly-report?date` | Reporte semanal. |
 | GET | `/learning-profile` | Perfil de aprendizaje del usuario. |
 | PUT | `/learning-profile` | Actualiza preferencias y perfil dinámico. |
 
-La consulta de errores recurrentes debe repetir en `GROUP BY` la misma expresión
-`COALESCE` del `SELECT`, incluido su valor alternativo. Con `ONLY_FULL_GROUP_BY`,
-omitir ese valor provoca `ER_WRONG_FIELD_WITH_GROUP` y hace fallar todo el resumen.
+En el resumen, `from` es el inicio UTC inclusivo y `to` el siguiente día local convertido a UTC
+con límite exclusivo. `dateFrom` y `dateTo` mantienen los días del calendario local para filtrar
+errores que solo tienen una fecha, sin hora. En errores recurrentes, `GROUP BY` debe repetir la
+misma expresión `COALESCE` del `SELECT`, incluido su valor alternativo, para cumplir
+`ONLY_FULL_GROUP_BY`.
 
 ### 8.10 Inteligencia artificial (`/api/ai`)
 

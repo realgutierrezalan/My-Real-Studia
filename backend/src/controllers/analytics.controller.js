@@ -13,8 +13,13 @@ import { sendSuccess } from '../utils/respond.js';
  */
 export const getOverview = async (req, res, next) => {
   try {
-    const { from, to } = req.query;
-    const data = await analyticsModel.getAcademicOverview(req.user.id, { from, to });
+    const { from, to, dateFrom, dateTo } = req.query;
+    const data = await analyticsModel.getAcademicOverview(req.user.id, {
+      from,
+      to,
+      dateFrom,
+      dateTo,
+    });
     sendSuccess(res, {
       message: 'Analíticas académicas recuperadas.',
       data,

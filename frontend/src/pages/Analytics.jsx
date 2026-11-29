@@ -19,7 +19,7 @@ import ChartCard from '../components/molecules/ChartCard.jsx';
 import StatCard from '../components/atoms/StatCard.jsx';
 import EmptyState from '../components/atoms/EmptyState.jsx';
 import { getAnalyticsOverview, getWeeklyReport } from '../services/analytics.js';
-import { formatDate, formatMinutes, todayISO } from '../utils/format.js';
+import { formatDate, formatMinutes, localDateRangeToUtc, todayISO } from '../utils/format.js';
 
 /** Colores de graficas coherentes con la paleta del sistema de diseno. */
 const COLORS = {
@@ -99,8 +99,15 @@ export default function Analytics() {
     setError('');
     try {
       const params = {};
-      if (from) params.from = from;
-      if (to) params.to = `${to} 23:59:59`;
+      const utcRange = localDateRangeToUtc(from, to);
+      if (from) {
+        params.from = utcRange.from;
+        params.dateFrom = from;
+      }
+      if (to) {
+        params.to = utcRange.to;
+        params.dateTo = to;
+      }
       const data = await getAnalyticsOverview(params);
       setOverview(data);
     } catch (err) {

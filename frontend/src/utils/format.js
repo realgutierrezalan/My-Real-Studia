@@ -4,11 +4,17 @@
 
 const DATE_FORMATTER = new Intl.DateTimeFormat('es-MX', { day: '2-digit', month: 'short', year: 'numeric' });
 const MONTH_FORMATTER = new Intl.DateTimeFormat('es-MX', { month: 'long', year: 'numeric' });
+const DATE_ONLY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 /** Convierte un valor de fecha del backend en Date (o null). */
 const toDate = (value) => {
   if (!value) return null;
-  const date = value instanceof Date ? value : new Date(value);
+  const dateOnly = typeof value === 'string' ? DATE_ONLY_PATTERN.exec(value) : null;
+  const date = value instanceof Date
+    ? value
+    : dateOnly
+      ? new Date(Number(dateOnly[1]), Number(dateOnly[2]) - 1, Number(dateOnly[3]), 12)
+      : new Date(value);
   return Number.isNaN(date.getTime()) ? null : date;
 };
 
@@ -43,6 +49,26 @@ export const todayISO = () => {
   return `${now.getFullYear()}-${month}-${day}`;
 };
 
+/** Convierte limites de dias calendario locales a marcas UTC para MySQL. */
+export const localDateRangeToUtc = (from, to) => {
+  const toUtcDateTime = (date) => date.toISOString().slice(0, 19).replace('T', ' ');
+
+  const fromDate = from ? new Date(`${from}T00:00:00`) : null;
+  const toDateExclusive = to ? new Date(`${to}T00:00:00`) : null;
+  if (toDateExclusive) toDateExclusive.setDate(toDateExclusive.getDate() + 1);
+
+  return {
+    from:
+      fromDate && !Number.isNaN(fromDate.getTime())
+        ? toUtcDateTime(fromDate)
+        : '',
+    to:
+      toDateExclusive && !Number.isNaN(toDateExclusive.getTime())
+        ? toUtcDateTime(toDateExclusive)
+        : '',
+  };
+};
+
 /**
  * Texto de vencimiento legible: "Hoy", "Manana", "En 3 dias" o "Vencida hace 2 dias".
  */
@@ -60,4 +86,11 @@ export const describeDueDate = (value) => {
   return `Vencida hace ${Math.abs(days)} dias`;
 };
 
-export default { formatDate, formatMonth, formatMinutes, todayISO, describeDueDate };
+export default {
+  formatDate,
+  formatMonth,
+  formatMinutes,
+  todayISO,
+  localDateRangeToUtc,
+  describeDueDate,
+};
