@@ -51,6 +51,7 @@ app.use(
   rateLimit({
     windowMs: env.rateLimit.windowMs,
     limit: env.rateLimit.max,
+    skip: (req) => req.path === '/health',
     standardHeaders: true,
     legacyHeaders: false,
     message: {
