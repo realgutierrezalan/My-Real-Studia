@@ -38,6 +38,7 @@ empieza por esta tabla.**
 | Botón de tema claro/oscuro | `frontend/src/components/organisms/ThemeToggle.jsx` + `frontend/src/utils/theme.js` |
 | Armazón privado (barra lateral, atajo `Ctrl`/`Cmd` + `B`) | `frontend/src/components/templates/AppShell.jsx` |
 | Rutas y metadatos SEO | `frontend/src/App.jsx` |
+| Landing pública y sus estilos | `frontend/src/pages/Home.jsx` y `Home.css` |
 | Llamadas a la API | `frontend/src/services/*.js` (núcleo en `api.js`) |
 | Una pantalla concreta | `frontend/src/pages/` (un archivo por ruta; ver §2) |
 
@@ -768,6 +769,17 @@ Todos los controles nuevos respetan `prefers-reduced-motion` y exponen `aria-pre
 `role` para lectores de pantalla. Las rutas del menú se definen **una sola vez** en
 [config/navigation.js](file:///d:/Myrealstudia/My%20Real%20STUDIA/My%20Real%20STUDIA/frontend/src/config/navigation.js).
 
+### 9.7 Landing pública
+
+La ruta `/` muestra la landing de `frontend/src/pages/Home.jsx`, con estilos en
+`frontend/src/pages/Home.css`. Incluye presentación del producto, herramientas, módulos,
+recorrido interactivo, pasos para comenzar, preguntas frecuentes y llamadas a la acción.
+Las secciones aparecen progresivamente al desplazarse y respetan `prefers-reduced-motion`.
+
+El espacio vertical entre secciones se mantiene compacto: `44–68px` por sección en escritorio
+y `40px` en móvil. Al modificar la landing, revisa ambos tamaños de pantalla y actualiza esta
+sección si cambian sus secciones, comportamiento o criterios visuales.
+
 ---
 
 ## 10. Módulo AI Companion
@@ -870,6 +882,10 @@ Get-NetTCPConnection -State Listen |
 
 ## 14. Notas de mantenimiento y pendientes conocidos
 
+- **Documentación al día:** todo cambio futuro que modifique comportamiento, interfaz,
+  configuración, despliegue o comandos de uso debe actualizar este README o el archivo
+  Markdown temático correspondiente en el mismo cambio. Evita dejar instrucciones obsoletas;
+  si un cambio no requiere documentación, anota brevemente el motivo en su descripción.
 - **Navegación unificada (resuelto):** las pantallas privadas usan el menú lateral
   (`AppShell` + `Sidebar`), corregido para apuntar solo a rutas existentes; las públicas usan
   `Layout` y las de acceso `AuthLayout`. Al añadir una ruta privada nueva, **basta con
