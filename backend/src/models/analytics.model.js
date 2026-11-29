@@ -21,7 +21,12 @@ const executeOverviewQuery = async (queryId, sql, params) => {
   } catch (error) {
     // #region debug-point A:identify-failing-overview-query
     const schemaErrors = ['ER_BAD_FIELD_ERROR', 'ER_NO_SUCH_TABLE'];
-    const compatibilityErrors = ['ER_PARSE_ERROR', 'ER_NOT_SUPPORTED_YET', 'ER_FUNCTION_NOT_DEFINED'];
+    const compatibilityErrors = [
+      'ER_PARSE_ERROR',
+      'ER_NOT_SUPPORTED_YET',
+      'ER_FUNCTION_NOT_DEFINED',
+      'ER_WRONG_FIELD_WITH_GROUP',
+    ];
     const dataErrors = ['ER_TRUNCATED_WRONG_VALUE', 'WARN_DATA_TRUNCATED', 'ER_DATA_OUT_OF_RANGE'];
     const hypothesisId = schemaErrors.includes(error.code)
       ? 'A'
@@ -140,7 +145,7 @@ export const getAcademicOverview = async (userId, { from, to } = {}) => {
        FROM errors e
        LEFT JOIN subjects sub ON sub.id = e.subject_id
       WHERE e.user_id = ?
-      GROUP BY COALESCE(e.exercise_title, e.title), sub.name, sub.color
+      GROUP BY COALESCE(e.exercise_title, e.title, 'Ejercicio no especificado'), sub.name, sub.color
      HAVING COUNT(*) >= 2
       ORDER BY occurrences DESC
       LIMIT 10`,

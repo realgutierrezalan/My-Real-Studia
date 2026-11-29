@@ -623,6 +623,10 @@ aplica) identifica el campo con problema:
 | GET | `/learning-profile` | Perfil de aprendizaje del usuario. |
 | PUT | `/learning-profile` | Actualiza preferencias y perfil dinámico. |
 
+La consulta de errores recurrentes debe repetir en `GROUP BY` la misma expresión
+`COALESCE` del `SELECT`, incluido su valor alternativo. Con `ONLY_FULL_GROUP_BY`,
+omitir ese valor provoca `ER_WRONG_FIELD_WITH_GROUP` y hace fallar todo el resumen.
+
 ### 8.10 Inteligencia artificial (`/api/ai`)
 
 | Método | Ruta | Descripción |
