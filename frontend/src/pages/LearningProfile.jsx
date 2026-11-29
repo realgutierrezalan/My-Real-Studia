@@ -85,7 +85,7 @@ export default function LearningProfile() {
 
       const updated = await updateLearningProfile(payload);
       setProfile(updated);
-      setSuccessMessage('¡Tus preferencias han sido guardadas y tu perfil dinámico ha sido actualizado en MySQL!');
+      setSuccessMessage('¡Tus preferencias se guardaron y tu perfil de aprendizaje se actualizó correctamente!');
     } catch (err) {
       setErrorMessage(err.message || 'No se pudieron guardar las preferencias.');
     } finally {
@@ -115,7 +115,7 @@ export default function LearningProfile() {
   return (
     <section className="page">
       <div style={{ marginBottom: '1.5rem' }}>
-        <h2 className="page__title">Learning Profile — Preferencias de Aprendizaje</h2>
+        <h2 className="page__title">Mi perfil de aprendizaje</h2>
         <p className="page__text">
           Descubre y optimiza tus estrategias cognitivas reales. Modelo dinámico basado en evidencia científica.
         </p>
@@ -238,7 +238,7 @@ export default function LearningProfile() {
 
           <ul className="list" style={{ marginTop: '1rem' }}>
             {(dynamicData.recommendations || [
-              'Divide temas extensos en pasos manejables y apóyate en el cronómetro Smart Focus.',
+              'Divide los temas extensos en pasos manejables y apóyate en tus sesiones de enfoque.',
               'Aplica recuperación activa contestando preguntas antes de revisar las notas.',
               'Distribuye repasos en intervalos regulares para afianzar en la memoria a largo plazo.',
             ]).map((rec, i) => (

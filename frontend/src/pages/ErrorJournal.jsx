@@ -267,7 +267,7 @@ export default function ErrorJournal() {
           --------------------------------------------------------------------- */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.5rem' }}>
         <div>
-          <h2 className="page__title">Error Journal — Diario de Errores</h2>
+          <h2 className="page__title">Diario de errores</h2>
           <p className="page__text">
             Transforma cada fallo en aprendizaje duradero. Registra, clasifica y comprende tus errores.
           </p>

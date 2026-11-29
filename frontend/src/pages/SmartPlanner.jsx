@@ -21,6 +21,16 @@ const PRIORITIES = [
   { id: 'urgent', label: 'Urgente', badgeClass: 'badge--urgent' },
 ];
 
+const toLocalDateInput = (date) => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
+
+const toLocalDateTimeInput = (date) =>
+  `${toLocalDateInput(date)}T${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+
 /**
  * STUDIA - Smart Planner (Organizador Académico Inteligente)
  * ------------------------------------------------------------------
@@ -147,7 +157,7 @@ export default function SmartPlanner() {
     setEditingTask(null);
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
-    const defaultDue = tomorrow.toISOString().slice(0, 16);
+    const defaultDue = toLocalDateTimeInput(tomorrow);
 
     setFormData({
       title: '',
@@ -156,7 +166,7 @@ export default function SmartPlanner() {
       topicId: '',
       priority: 'medium',
       dueDate: defaultDue,
-      scheduledDate: new Date().toISOString().slice(0, 10),
+      scheduledDate: toLocalDateInput(new Date()),
       scheduledStartTime: '15:00',
       scheduledEndTime: '16:00',
       goalPeriod: period,
@@ -175,7 +185,7 @@ export default function SmartPlanner() {
       subjectId: subId,
       topicId: task.topicId ? String(task.topicId) : '',
       priority: task.priority || 'medium',
-      dueDate: task.dueDate ? new Date(task.dueDate).toISOString().slice(0, 16) : '',
+      dueDate: task.dueDate ? toLocalDateTimeInput(new Date(task.dueDate)) : '',
       scheduledDate: task.scheduledDate ? task.scheduledDate.slice(0, 10) : '',
       scheduledStartTime: task.scheduledStartTime ? String(task.scheduledStartTime).slice(0, 5) : '',
       scheduledEndTime: task.scheduledEndTime ? String(task.scheduledEndTime).slice(0, 5) : '',
@@ -213,7 +223,7 @@ export default function SmartPlanner() {
         subjectId: formData.subjectId ? Number(formData.subjectId) : null,
         topicId: formData.topicId ? Number(formData.topicId) : null,
         priority: formData.priority,
-        dueDate: formData.dueDate ? new Date(formData.dueDate).toISOString() : null,
+        dueDate: formData.dueDate ? new Date(formData.dueDate).toISOString().slice(0, 19) : null,
         scheduledDate: formData.scheduledDate || null,
         scheduledStartTime: formData.scheduledStartTime || null,
         scheduledEndTime: formData.scheduledEndTime || null,
@@ -226,7 +236,7 @@ export default function SmartPlanner() {
         setSuccessMessage('Tarea actualizada correctamente.');
       } else {
         await createTask(payload);
-        setSuccessMessage('Tarea guardada exitosamente en MySQL.');
+        setSuccessMessage('Tarea guardada correctamente.');
       }
 
       setIsModalOpen(false);
@@ -314,7 +324,7 @@ export default function SmartPlanner() {
       cells.push(<div key={`empty-${i}`} className="calendar-cell" style={{ background: 'var(--warm-50)' }} />);
     }
 
-    const todayStr = new Date().toISOString().slice(0, 10);
+    const todayStr = toLocalDateInput(new Date());
 
     for (let day = 1; day <= daysInMonth; day++) {
       const dateStr = `${calendarYear}-${String(calendarMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
@@ -323,7 +333,7 @@ export default function SmartPlanner() {
       // Eventos del día
       const dayTasks = calendarEvents.filter((ev) => {
         const evScheduled = ev.scheduledDate ? String(ev.scheduledDate).slice(0, 10) : null;
-        const evDue = ev.dueDate ? new Date(ev.dueDate).toISOString().slice(0, 10) : null;
+        const evDue = ev.dueDate ? toLocalDateInput(new Date(ev.dueDate)) : null;
         return evScheduled === dateStr || evDue === dateStr;
       });
 
@@ -421,7 +431,7 @@ export default function SmartPlanner() {
           --------------------------------------------------------------------- */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.25rem' }}>
         <div>
-          <h2 className="page__title">Smart Planner — Organizador Académico</h2>
+          <h2 className="page__title">Planificador académico</h2>
           <p className="page__text">
             Planifica tus tareas, fechas de entrega, objetivos y reorganiza actividades no completadas sin conflictos de horario.
           </p>
@@ -530,7 +540,7 @@ export default function SmartPlanner() {
           --------------------------------------------------------------------- */}
       {loading ? (
         <div className="card" style={{ textAlign: 'center', padding: '3rem' }}>
-          <p className="hint">Cargando Smart Planner...</p>
+          <p className="hint">Cargando tus tareas...</p>
         </div>
       ) : (
         <>
@@ -1039,7 +1049,7 @@ export default function SmartPlanner() {
                   className="button button--primary"
                   disabled={actionLoading}
                 >
-                  {actionLoading ? 'Guardando...' : editingTask ? 'Actualizar tarea' : 'Crear tarea en MySQL'}
+                  {actionLoading ? 'Guardando...' : editingTask ? 'Actualizar tarea' : 'Crear tarea'}
                 </button>
               </div>
             </form>

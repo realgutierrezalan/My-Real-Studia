@@ -194,7 +194,7 @@ export default function Analytics() {
     <section className="page">
       <div className="page__head">
         <div>
-          <h2 className="page__title">Academic Analytics — Estadisticas</h2>
+          <h2 className="page__title">Estadísticas académicas</h2>
           <p className="page__text">
             Analisis de tu progreso academico construido solo con tus datos reales
             almacenados en MySQL. Filtra por fechas y revisa tu evolucion.

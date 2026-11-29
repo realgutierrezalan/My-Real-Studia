@@ -60,7 +60,7 @@ export default function Login() {
 
   return (
     <section className="page auth">
-      <h2 className="page__title">Iniciar sesion</h2>
+      <h2 className="page__title">Iniciar sesión</h2>
       <p className="page__text">Accede con tu cuenta de estudiante o de administrador.</p>
 
       <form className="card form" onSubmit={handleSubmit} noValidate>
@@ -95,7 +95,7 @@ export default function Login() {
         </FormField>
 
         <button type="submit" className="button" disabled={submitting}>
-          {submitting ? 'Entrando...' : 'Iniciar sesion'}
+          {submitting ? 'Entrando...' : 'Iniciar sesión'}
         </button>
 
         <p className="form__footer">

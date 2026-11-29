@@ -121,7 +121,7 @@ export default function NoteToQuiz() {
     <section className="page">
       <div className="page__head">
         <div>
-          <h2 className="page__title">Note-to-Quiz — De apuntes a cuestionario</h2>
+          <h2 className="page__title">De apuntes a cuestionario</h2>
           <p className="page__text">
             Pega tus apuntes y STUDIA generara preguntas de practica que se guardaran como
             ejercicios reales en la materia y el tema que elijas. Podras practicarlas desde el

@@ -150,9 +150,9 @@ export default function AcademicPassport() {
     <section className="page">
       <div className="page__head">
         <div>
-          <h2 className="page__title">Academic Passport — Tu trayectoria</h2>
+          <h2 className="page__title">Trayectoria académica</h2>
           <p className="page__text">
-            Tu progreso academico real (calculado desde tus datos en MySQL) junto con las
+            Tu progreso académico real, calculado a partir de tus registros de estudio, junto con las
             habilidades, proyectos, certificaciones y logros que documentas. Un registro
             honesto de lo que has construido.
           </p>

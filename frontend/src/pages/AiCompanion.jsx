@@ -182,7 +182,7 @@ export default function AiCompanion() {
     <section className="page">
       <div className="page__head">
         <div>
-          <h2 className="page__title">MY REAL STUDIA AI Companion</h2>
+          <h2 className="page__title">Asistente académico con IA</h2>
           <p className="page__text">
             Tutor pedagógico inteligente. El backend actúa como pasarela segura hacia el proveedor de IA:
             las claves API permanecen en las variables de entorno del servidor y nunca llegan al navegador.

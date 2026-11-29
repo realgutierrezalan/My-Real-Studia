@@ -73,7 +73,7 @@ export default function KnowledgeMap() {
     <section className="page">
       <div className="page__head">
         <div>
-          <h2 className="page__title">Knowledge Map — Tu dominio por tema</h2>
+          <h2 className="page__title">Mapa de conocimientos</h2>
           <p className="page__text">
             Mapa de dominio construido con tu progreso declarado, tu precision real en
             ejercicios, tus errores y tus tarjetas de memoria. Descubre que temas dominas

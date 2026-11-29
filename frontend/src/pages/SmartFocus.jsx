@@ -492,7 +492,7 @@ export default function SmartFocus() {
     <section className="page">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
         <div>
-          <h2 className="page__title">Smart Focus — Cronómetro Inteligente</h2>
+          <h2 className="page__title">Sesiones de enfoque</h2>
           <p className="page__text">
             Mide y optimiza tus sesiones de estudio con cálculo preciso basado en marcas de tiempo del servidor.
           </p>

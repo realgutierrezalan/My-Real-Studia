@@ -46,8 +46,8 @@ export default function Layout({ children }) {
             <>
               <NavLink to="/panel">Panel</NavLink>
               <NavLink to="/materias">Materias</NavLink>
-              <NavLink to="/cronometro">Smart Focus</NavLink>
-              <NavLink to="/planificador">Smart Planner</NavLink>
+              <NavLink to="/cronometro">Enfoque</NavLink>
+              <NavLink to="/planificador">Planificador</NavLink>
               <NavLink to="/diario-errores">Diario de errores</NavLink>
               <NavLink to="/perfil-aprendizaje">Perfil de aprendizaje</NavLink>
               <NavLink to="/perfil">Mi perfil</NavLink>
@@ -58,7 +58,7 @@ export default function Layout({ children }) {
 
           {!isLoading && !isAuthenticated && (
             <>
-              <NavLink to="/iniciar-sesion">Iniciar sesion</NavLink>
+              <NavLink to="/iniciar-sesion">Iniciar sesión</NavLink>
               <NavLink to="/registro">Crear cuenta</NavLink>
             </>
           )}
@@ -71,7 +71,7 @@ export default function Layout({ children }) {
               <span>{isAdmin ? 'Administrador' : 'Estudiante'}</span>
             </div>
             <button type="button" className="button button--ghost button--small" onClick={handleSignOut}>
-              Cerrar sesion
+              Cerrar sesión
             </button>
           </div>
         )}
@@ -83,8 +83,7 @@ export default function Layout({ children }) {
 
       <footer className="app__footer">
         <p>
-          {appName} &middot; Frontend React + Vite &middot; Backend Node.js + Express + MySQL &middot;
-          Autenticacion JWT con roles
+          {appName} &middot; Un espacio para organizar tu estudio y reconocer tu avance.
         </p>
       </footer>
     </div>

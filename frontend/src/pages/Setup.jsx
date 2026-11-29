@@ -69,7 +69,7 @@ export default function Setup() {
   if (status.loading) {
     return (
       <section className="page auth">
-        <h2 className="page__title">Configuracion inicial</h2>
+        <h2 className="page__title">Configuración inicial</h2>
         <p className="page__text">Comprobando el estado de la instalacion...</p>
       </section>
     );
@@ -79,7 +79,7 @@ export default function Setup() {
   if (!status.needsFirstAdmin) {
     return (
       <section className="page auth">
-        <h2 className="page__title">Configuracion inicial</h2>
+        <h2 className="page__title">Configuración inicial</h2>
         <p className="page__text">
           Esta pantalla solo esta disponible en una instalacion sin administradores.
         </p>
@@ -105,11 +105,11 @@ export default function Setup() {
   if (done) {
     return (
       <section className="page auth">
-        <h2 className="page__title">Configuracion inicial</h2>
+        <h2 className="page__title">Configuración inicial</h2>
         <div className="card form">
           <StatusMessage type="ok">{message}</StatusMessage>
           <button type="button" className="button" onClick={() => navigate('/iniciar-sesion', { replace: true })}>
-            Iniciar sesion
+            Iniciar sesión
           </button>
         </div>
       </section>
@@ -118,7 +118,7 @@ export default function Setup() {
 
   return (
     <section className="page auth">
-      <h2 className="page__title">Configuracion inicial</h2>
+      <h2 className="page__title">Configuración inicial</h2>
       <p className="page__text">
         Todavia no existe ninguna cuenta de administrador. Crea la primera para poder gestionar la
         plataforma.

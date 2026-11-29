@@ -79,7 +79,7 @@ export default function UserMenu() {
 
           <button type="button" className="usermenu__item usermenu__item--danger" onClick={handleSignOut} role="menuitem">
             <Icon name="logout" size={16} />
-            Cerrar sesion
+            Cerrar sesión
           </button>
         </div>
       )}

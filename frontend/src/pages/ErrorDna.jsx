@@ -118,7 +118,7 @@ export default function ErrorDna() {
     <section className="page">
       <div className="page__head">
         <div>
-          <h2 className="page__title">Error DNA — Tu huella de errores</h2>
+          <h2 className="page__title">Patrones de error</h2>
           <p className="page__text">
             Detecta los patrones que se repiten en tus errores reales: los tipos dominantes,
             las materias y temas mas afectados y las cadenas que conviene corregir de raiz.
@@ -202,7 +202,7 @@ export default function ErrorDna() {
           <EmptyState
             icon="bug"
             title="Aun no hay errores registrados"
-            text="Registra tus errores en el Diario de errores. Error DNA analizara esos datos reales para revelar tus patrones y ayudarte a corregirlos."
+            text="Registra tus errores en el Diario de errores. El análisis identificará patrones para ayudarte a corregirlos desde su origen."
             plain
           />
         </div>

@@ -261,7 +261,7 @@ export default function MemoryLab() {
     <section className="page">
       <div className="page__head">
         <div>
-          <h2 className="page__title">Memory Lab — Repetición espaciada</h2>
+          <h2 className="page__title">Repaso espaciado</h2>
           <p className="page__text">
             Crea tarjetas, regístralas por materia y tema y evalúa tu comprensión. El algoritmo SM-2
             programa automáticamente cada repaso según tu desempeño real y guarda el historial en MySQL.

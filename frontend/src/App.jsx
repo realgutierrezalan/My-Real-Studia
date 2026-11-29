@@ -7,6 +7,7 @@ import AppShell from './components/templates/AppShell.jsx';
 import { ProtectedRoute, RoleRoute, PublicOnlyRoute } from './routes/guards.jsx';
 
 const NotFound = lazy(() => import('./pages/NotFound.jsx'));
+const Home = lazy(() => import('./pages/Home.jsx'));
 const Login = lazy(() => import('./pages/Login.jsx'));
 const Register = lazy(() => import('./pages/Register.jsx'));
 const ForgotPassword = lazy(() => import('./pages/ForgotPassword.jsx'));
@@ -42,25 +43,25 @@ const APP_NAME = import.meta.env.VITE_APP_NAME || 'MY REAL STUDIA';
  * texto por defecto ("Pagina no encontrada").
  */
 const PAGE_META = {
-  '/': ['Iniciar sesion', 'Accede a tu cuenta de MY REAL STUDIA para gestionar materias, tareas, habitos y estadisticas de estudio.'],
-  '/iniciar-sesion': ['Iniciar sesion', 'Accede a tu cuenta de MY REAL STUDIA para gestionar materias, tareas, habitos y estadisticas de estudio.'],
+  '/': ['Organiza tu estudio con claridad', 'Organiza tus materias, enfócate en lo importante y reconoce tu avance con MY REAL STUDIA.'],
+  '/iniciar-sesion': ['Iniciar sesión', 'Accede a tu cuenta de MY REAL STUDIA para gestionar materias, tareas, hábitos y estadísticas de estudio.'],
   '/registro': ['Crear cuenta', 'Crea tu cuenta de estudiante en MY REAL STUDIA y comienza a organizar y mejorar tu aprendizaje.'],
   '/recuperar-password': ['Recuperar contraseña', 'Solicita un enlace para restablecer la contraseña de tu cuenta de MY REAL STUDIA.'],
   '/restablecer-password': ['Restablecer contraseña', 'Define una nueva contraseña para tu cuenta de MY REAL STUDIA.'],
-  '/configuracion-inicial': ['Configuracion inicial', 'Crea la primera cuenta de administrador de MY REAL STUDIA.'],
+  '/configuracion-inicial': ['Configuración inicial', 'Crea la primera cuenta de administrador de MY REAL STUDIA.'],
   '/recursos': ['Recursos', 'Explora recursos educativos recomendados para tu estudio en MY REAL STUDIA.'],
   '/panel': ['Panel', 'Resumen de tu actividad academica en MY REAL STUDIA.'],
-  '/cronometro': ['Smart Focus', 'Registra tus sesiones de estudio con el cronometro de MY REAL STUDIA.'],
-  '/planificador': ['Smart Planner', 'Planifica tus tareas y tu estudio segun prioridad y fecha.'],
+  '/cronometro': ['Enfoque', 'Registra tus sesiones de estudio con el cronómetro de MY REAL STUDIA.'],
+  '/planificador': ['Planificador', 'Planifica tus tareas y tu estudio según su prioridad y fecha.'],
   '/diario-errores': ['Diario de errores', 'Registra y revisa tus errores recurrentes para mejorar tu aprendizaje.'],
-  '/estadisticas': ['Estadisticas', 'Analitica real de tiempo de estudio, sesiones, ejercicios y errores.'],
-  '/memory-lab': ['Memory Lab', 'Repasa tus tarjetas con el sistema de repeticion espaciada SM-2.'],
-  '/error-dna': ['Error DNA', 'Detecta los patrones de tus errores recurrentes para corregir su origen.'],
-  '/knowledge-map': ['Knowledge Map', 'Visualiza tu dominio por materia y las relaciones entre temas.'],
-  '/study-rescue': ['Study Rescue', 'Genera un plan de estudio personalizado antes de un examen.'],
-  '/note-to-quiz': ['Note-to-Quiz', 'Convierte tus apuntes en cuestionarios de practica con IA.'],
-  '/passport': ['Academic Passport', 'Habilidades, proyectos, certificaciones y progreso academico real.'],
-  '/ai-companion': ['MY REAL STUDIA AI', 'Asistente academico para explicar conceptos, generar ejercicios y analizar errores.'],
+  '/estadisticas': ['Estadísticas', 'Analítica de tiempo de estudio, sesiones, ejercicios y errores.'],
+  '/memory-lab': ['Repaso inteligente', 'Repasa tus tarjetas con el sistema de repetición espaciada SM-2.'],
+  '/error-dna': ['Patrones de error', 'Detecta los patrones de tus errores recurrentes para corregir su origen.'],
+  '/knowledge-map': ['Mapa de conocimientos', 'Visualiza tu dominio por materia y las relaciones entre temas.'],
+  '/study-rescue': ['Plan antes del examen', 'Genera un plan de estudio personalizado antes de un examen.'],
+  '/note-to-quiz': ['Apuntes a cuestionario', 'Convierte tus apuntes en cuestionarios de práctica con IA.'],
+  '/passport': ['Trayectoria académica', 'Habilidades, proyectos, certificaciones y progreso académico real.'],
+  '/ai-companion': ['Asistente académico con IA', 'Asistente académico para explicar conceptos, generar ejercicios y analizar errores.'],
   '/perfil-aprendizaje': ['Perfil de aprendizaje', 'Define tus preferencias y objetivos de aprendizaje en MY REAL STUDIA.'],
   '/perfil': ['Mi perfil', 'Consulta y actualiza los datos de tu cuenta y tu perfil de estudiante.'],
   '/materias': ['Materias', 'Crea, edita y organiza las materias que estudias en MY REAL STUDIA.'],
@@ -173,8 +174,8 @@ export default function App() {
         </Route>
       </Route>
 
-      {/* La ruta inicial lleva directamente al acceso, sin la ficha promocional. */}
-      <Route path="/" element={<Navigate to="/iniciar-sesion" replace />} />
+      {/* La portada pública presenta la plataforma antes de entrar a la cuenta. */}
+      <Route path="/" element={<Home />} />
       {/* Publicas con cabecera y pie */}
       <Route path="/acceso-denegado" element={<Layout><AccessDenied /></Layout>} />
       <Route path="*" element={<Layout><NotFound /></Layout>} />

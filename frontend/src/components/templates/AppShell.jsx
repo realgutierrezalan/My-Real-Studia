@@ -28,17 +28,17 @@ const TITLES = {
   '/perfil': 'Mi perfil',
   '/materias': 'Materias',
   '/recursos': 'Recursos',
-  '/cronometro': 'Smart Focus',
-  '/planificador': 'Smart Planner',
+  '/cronometro': 'Enfoque',
+  '/planificador': 'Planificador',
   '/diario-errores': 'Diario de errores',
-  '/estadisticas': 'Estadisticas',
-  '/memory-lab': 'Memory Lab',
-  '/error-dna': 'Error DNA',
-  '/knowledge-map': 'Knowledge Map',
-  '/study-rescue': 'Study Rescue',
-  '/note-to-quiz': 'Note-to-Quiz',
-  '/passport': 'Academic Passport',
-  '/ai-companion': 'AI Companion',
+  '/estadisticas': 'Estadísticas',
+  '/memory-lab': 'Repaso espaciado',
+  '/error-dna': 'Patrones de error',
+  '/knowledge-map': 'Mapa de conocimientos',
+  '/study-rescue': 'Plan pre-examen',
+  '/note-to-quiz': 'Apuntes a cuestionario',
+  '/passport': 'Trayectoria académica',
+  '/ai-companion': 'Asistente con IA',
   '/perfil-aprendizaje': 'Perfil de aprendizaje',
   '/admin/usuarios': 'Usuarios',
 };
@@ -90,7 +90,7 @@ export default function AppShell() {
   const title = /^\/materias\/\d+$/.test(location.pathname)
     ? 'Materia'
     : TITLES[location.pathname] || 'MY REAL STUDIA';
-  const subtitle = SUBTITLES[location.pathname] || (isAdmin ? `Sesion de administrador` : `Hola, ${fullName || ''}`.trim());
+  const subtitle = SUBTITLES[location.pathname] || (isAdmin ? 'Sesión de administrador' : `Hola, ${fullName || ''}`.trim());
 
   return (
     <div className={`shell${open ? ' shell--open' : ''}${collapsed ? ' shell--collapsed' : ''}`}>

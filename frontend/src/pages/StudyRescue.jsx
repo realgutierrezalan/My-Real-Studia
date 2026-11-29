@@ -83,7 +83,7 @@ export default function StudyRescue() {
       setCreatedTasks(result?.tasks || []);
       setPlan(result?.plan || plan);
       setNotice(
-        `Se crearon ${result?.tasks?.length || 0} tarea(s) en tu Smart Planner. Las encontraras programadas segun la fecha del examen.`
+        `Se crearon ${result?.tasks?.length || 0} tarea(s) en tu planificador. Las encontrarás programadas según la fecha del examen.`
       );
     } catch (err) {
       setError(err.message || 'No se pudieron crear las tareas del plan.');
@@ -124,11 +124,11 @@ export default function StudyRescue() {
     <section className="page">
       <div className="page__head">
         <div>
-          <h2 className="page__title">Study Rescue — Plan pre-examen</h2>
+          <h2 className="page__title">Plan de estudio antes del examen</h2>
           <p className="page__text">
             Prepara un examen con un plan personalizado calculado a partir de tu dominio real
             por tema, tus errores recurrentes y las tarjetas pendientes de repaso, comentado con
-            IA (diagnóstico y estrategias). Convierte el plan en tareas reales en tu Smart Planner.
+            IA (diagnóstico y estrategias). Convierte el plan en tareas reales en tu planificador.
           </p>
         </div>
       </div>
@@ -140,7 +140,7 @@ export default function StudyRescue() {
       )}
       {notice && (
         <div className="status status--ok" style={{ marginBottom: '1rem' }}>
-          {notice} <Link to="/planificador">Ver Smart Planner</Link>
+          {notice} <Link to="/planificador">Ver planificador</Link>
         </div>
       )}
 
@@ -367,7 +367,7 @@ export default function StudyRescue() {
               <div className="card">
                 <div className="card__head">
                   <div>
-                    <h3 className="card__title">Llevar el plan a tu Smart Planner</h3>
+                    <h3 className="card__title">Llevar el planificador</h3>
                     <p className="card__subtitle">
                       Se crearan {plan.itemCount} tarea(s) con su fecha, prioridad y duracion estimada.
                     </p>
@@ -384,8 +384,8 @@ export default function StudyRescue() {
                 </div>
                 {createdTasks !== null && (
                   <p className="hint">
-                    {createdTasks.length} tarea(s) creadas en el Smart Planner. Ábrelas en{' '}
-                    <Link to="/planificador">Smart Planner</Link> para marcarlas como completadas.
+                    {createdTasks.length} tarea(s) creadas en tu planificador. Ábrelo para marcarlas como completadas:{' '}
+                    <Link to="/planificador">ver tareas</Link>.
                   </p>
                 )}
               </div>
