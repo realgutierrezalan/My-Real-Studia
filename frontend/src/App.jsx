@@ -6,7 +6,6 @@ import AuthLayout from './components/templates/AuthLayout.jsx';
 import AppShell from './components/templates/AppShell.jsx';
 import { ProtectedRoute, RoleRoute, PublicOnlyRoute } from './routes/guards.jsx';
 
-const Home = lazy(() => import('./pages/Home.jsx'));
 const NotFound = lazy(() => import('./pages/NotFound.jsx'));
 const Login = lazy(() => import('./pages/Login.jsx'));
 const Register = lazy(() => import('./pages/Register.jsx'));
@@ -43,7 +42,7 @@ const APP_NAME = import.meta.env.VITE_APP_NAME || 'MY REAL STUDIA';
  * texto por defecto ("Pagina no encontrada").
  */
 const PAGE_META = {
-  '/': ['Inicio', 'Bienvenido a MY REAL STUDIA: organiza tu estudio, registra tu avance y aprende con técnicas de estudio eficaces.'],
+  '/': ['Iniciar sesion', 'Accede a tu cuenta de MY REAL STUDIA para gestionar materias, tareas, habitos y estadisticas de estudio.'],
   '/iniciar-sesion': ['Iniciar sesion', 'Accede a tu cuenta de MY REAL STUDIA para gestionar materias, tareas, habitos y estadisticas de estudio.'],
   '/registro': ['Crear cuenta', 'Crea tu cuenta de estudiante en MY REAL STUDIA y comienza a organizar y mejorar tu aprendizaje.'],
   '/recuperar-password': ['Recuperar contraseña', 'Solicita un enlace para restablecer la contraseña de tu cuenta de MY REAL STUDIA.'],
@@ -174,8 +173,9 @@ export default function App() {
         </Route>
       </Route>
 
+      {/* La ruta inicial lleva directamente al acceso, sin la ficha promocional. */}
+      <Route path="/" element={<Navigate to="/iniciar-sesion" replace />} />
       {/* Publicas con cabecera y pie */}
-      <Route path="/" element={<Layout><Home /></Layout>} />
       <Route path="/acceso-denegado" element={<Layout><AccessDenied /></Layout>} />
       <Route path="*" element={<Layout><NotFound /></Layout>} />
       </Routes>
